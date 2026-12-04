@@ -5,13 +5,16 @@ of the filesystem holding the current directory, e.g. `󰋊 112.4G free (23%)`.
 The text turns yellow and then red as the disk fills up.
 
 Yazi's Lua API has no `statfs` binding, so the plugin runs `stat -f` (a single syscall, lighter
-than `df`) in a short one-shot task. It refreshes when you change directory, and otherwise at
-most once every `interval` seconds while Yazi is redrawing. No background loop is left running,
-so quitting Yazi never complains about unfinished tasks.
+than `df`). It refreshes right away when you change directory or switch tabs, and otherwise every
+`interval` seconds, even while Yazi sits idle.
+
+The polling loop runs as a `ya.async()` coroutine started from `setup()`, not as an async plugin
+entry. The task scheduler never sees it, so it doesn't show in the task manager (`w`) and quitting
+Yazi never stops at "There are unfinished tasks".
 
 ## Requirements
 
-- [yazi](https://github.com/sxyazi/yazi) version >= 25.5
+- [yazi](https://github.com/sxyazi/yazi) version >= 25.12.29 (for `ya.async()`)
 - [yatline.yazi](https://github.com/imsi32/yatline.yazi)
 - `stat` from GNU coreutils (supports `-f -c`)
 
@@ -34,7 +37,8 @@ require("yatline-disk-free"):setup()
 Overriding the default settings:
 ```lua
 require("yatline-disk-free"):setup({
-    interval = 5,          -- seconds before the value is considered stale
+    interval = 5,          -- seconds between periodic refreshes
+    tick = 0.5,            -- seconds between cwd-change checks
     icon = "󰋊",
     color = "silver",      -- normal color
     warn_color = "yellow", -- used below warn_percent free
