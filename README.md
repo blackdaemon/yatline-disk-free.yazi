@@ -21,7 +21,7 @@ Yazi never stops at "There are unfinished tasks".
 ## Installation
 
 ```sh
-ya pkg add blackdaemon/yatline-disk-free.yazi
+ya pkg add blackdaemon/yatline-disk-free
 ```
 
 ## Usage
