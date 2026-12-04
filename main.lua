@@ -65,7 +65,7 @@ end
 
 function M:setup(opts)
 	opts = opts or {}
-	local st = { interval = opts.interval or 5, tick = opts.tick or 0.5 }
+	local st = { interval = opts.interval or 5, tick = opts.tick or 1 }
 
 	local icon = opts.icon or "󰋊"
 	local color = opts.color or "silver"

@@ -38,7 +38,7 @@ Overriding the default settings:
 ```lua
 require("yatline-disk-free"):setup({
     interval = 5,          -- seconds between periodic refreshes
-    tick = 0.5,            -- seconds between cwd-change checks
+    tick = 1,              -- seconds between cwd-change checks
     icon = "󰋊",
     color = "silver",      -- normal color
     warn_color = "yellow", -- used below warn_percent free
