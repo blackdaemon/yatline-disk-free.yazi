@@ -18,6 +18,15 @@
 
 local M = {}
 
+-- `ya.time()` returns a number on Yazi <= 26.9.1 and a `Time` userdata on nightly (yazi#4395).
+local function now()
+	local t = ya.time()
+	if type(t) == "userdata" then
+		return t.unix
+	end
+	return t
+end
+
 local function query(cwd)
 	-- Skip virtual locations (search://, sftp://, archives, ...)
 	if not cwd or cwd:sub(1, 1) ~= "/" then
@@ -48,9 +57,9 @@ end
 local function poll(st)
 	local last_cwd, last_time = nil, 0
 	while true do
-		local cwd, now = st.cwd, ya.time()
-		if cwd and (cwd ~= last_cwd or now - last_time >= st.interval) then
-			last_cwd, last_time = cwd, now
+		local cwd, t = st.cwd, now()
+		if cwd and (cwd ~= last_cwd or t - last_time >= st.interval) then
+			last_cwd, last_time = cwd, t
 			local ok, info = pcall(query, cwd)
 			info = ok and info or nil
 			local key = info and (info.avail .. "/" .. info.total) or ""
